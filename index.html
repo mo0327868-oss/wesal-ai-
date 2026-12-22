@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head<meta name="theme-color" content="#00BFA5" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./icon-192.svg" />>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>وِصال AI</title>
+  <style>
+    :root {
+      --navy: #0A2540;
+      --teal: #00BFA5;
+      --purple: #6C63FF;
+      --bg: #F5F7FA;
+      --card: #FFFFFF;
+      --soft: #D9F2EE;
+      --text: #0A2540;
+      --muted: #6c7785;
+      --border: #e3e8ef;
+      --line: #f0f3f7;
+      --input: #fafbfd;
+      --user-msg: #e8eef5;
+    }
+    body.dark {
+      --bg: #0c1522;
+      --card: #132235;
+      --soft: #13383a;
+      --text: #eef4fb;
+      --muted: #9fb0c4;
+      --border: #243852;
+      --line: #1e3148;
+      --input: #0f1c2d;
+      --user-msg: #1c314a;
+    }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      background: #dfe5ec;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--text);
+    }
+    * { box-sizing: border-box; }
+    body { padding: 8px; }
+    .phone {
+      width: 100%;
+      max-width: 420px;
+      min-height: calc(100vh - 16px);
+      margin: 0 auto;
+      background: var(--bg);
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16);
+      position: relative;
+    }
+    .header {
+      background: var(--card);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--teal);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      line-height: 1;
+      padding-bottom: 2px;
+    }
+    .header h2 { margin: 0; font-size: 16px; color: var(--text); white-space: nowrap; }
+    .header small { color: var(--muted); font-size: 11px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .content { padding: 12px; flex: 1; overflow-y: auto; }
+    .banner {
+      background: linear-gradient(135deg, var(--navy), #004D40);
+      color: #fff;
+      padding: 15px;
+      border-radius: 18px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 10px;
+      background: var(--teal);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .box, .post, .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--line);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+    }
+    textarea, input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      background: var(--input);
+      color: var(--text);
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: var(--teal);
+      color: #fff;
+      border: 0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn.ai { background: var(--purple); }
+    .btn.dark { background: var(--navy); }
+    .btn.ghost { background: transparent; color: var(--muted); font-size: 12px; padding: 6px 8px; }
+    .btn.liked { background: #e8f5f3; color: #00796b; border: 1px solid var(--teal); }
+    .btn.joined { background: #e6f7f4; color: #00796b; border: 1px solid var(--teal); }
+    .btn.danger { background: #fdecec; color: #b42318; border: 1px solid #f5c2c2; }
+    .meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .comments {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+    .c-item {
+      background: var(--input);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .c-item span { font-weight: 700; color: var(--teal); }
+    .setting {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      gap: 10px;
+      font-size: 14px;
+    }
+    .setting:last-child { border-bottom: 0; }
+    .sw {
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      border: 0;
+      background: #94a3b8;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sw.on { background: var(--teal); }
+    .sw::after {
+      content: "";
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      transition: .2s;
+    }
+    .sw.on::after { transform: translateX(-20px); }
+    .peer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .peer:last-child { border-bottom: 0; }
+    .pill {
+      background: #e6f7f4;
+      color: #00796b;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill.off { background: #fdecec; color: #b42318; }
+    .log-item {
+      background: var(--input);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .io-box {
+      width: 100%;
+      min-height: 90px;
+      font-size: 12px;
+      margin-top: 8px;
+      direction: ltr;
+      text-align: left;
+    }
+    .u { background: var(--user-msg); color: var(--text); padding: 11px; border-radius: 14px; margin-bottom: 10px; font-size: 14px; }
+    .a { background: var(--soft); color: var(--text); padding: 11px; border-radius: 14px; margin-bottom: 10px; font-size: 14px; }
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s;
+    }
+    .toast.show { opacity: 1; }
+    .nav {
+      background: var(--card);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .nav button {
+      border: 0;
+      background: transparent;
+      padding: 12px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .nav button.active { color: var(--teal); border-top: 3px solid var(--teal); }
+    .hide { display: none; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="header">
+      <div class="header-left">
+        <div class="avatar">و</div>
+        <div style="min-width:0">
+          <h2>وِصال AI</h2>
+          <small>شبكة محلية • مساعد ذكي • حفظ دائم</small>
+        </div>
+      </div>
+      <button class="icon-btn" type="button" onclick="tog('dark')">ليلي</button>
+    </div>
+
+    <div class="content">
+      <!-- الرئيسية -->
+      <section id="t-home">
+        <div class="banner">
+          <div style="font-size:17px;font-weight:700">الوضع دون اتصال مفعّل</div>
+          <div style="font-size:12px;opacity:.85;margin-top:4px">محاكاة البلوتوث و Wi-Fi Direct</div>
+          <span class="badge" id="netBadge">متصل محلياً</span>
+        </div>
+
+        <div class="box">
+          <textarea id="pIn" rows="2" placeholder="اكتب منشوراً لمجتمعك القريب..."></textarea>
+          <div class="row">
+            <select id="pCommSel" style="width:auto;flex:1;min-width:140px"></select>
+            <button class="btn ghost" type="button" onclick="resetPosts()">استعادة</button>
+            <button class="btn" type="button" onclick="addPost()">نشر</button>
+          </div>
+        </div>
+
+        <div class="filters" id="homeCommFilters"></div>
+        <div id="pList"></div>
+      </section>
+
+      <!-- المجتمعات -->
+      <section id="t-comm" class="hide">
+        <div class="box">
+          <input id="cSearch" placeholder="ابحث عن مجتمع..." oninput="renderComm()" />
+        </div>
+        <div class="filters">
+          <button class="chip active" type="button" onclick="setF('all',this)">الكل</button>
+          <button class="chip" type="button" onclick="setF('near',this)">قريبة منك</button>
+          <button class="chip" type="button" onclick="setF('joined',this)">منضم لها</button>
+        </div>
+        <div id="cList"></div>
+
+        <div class="box">
+          <div class="meta">إنشاء مجتمع محلي جديد</div>
+          <input id="newCommName" placeholder="اسم المجتمع..." />
+          <div class="row">
+            <input id="newCommTag" placeholder="الوسم (مثال: حي النخيل)" style="flex:1" />
+            <button class="btn" type="button" onclick="addCommunity()">إضافة</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- المساعد -->
+      <section id="t-ai" class="hide">
+        <div class="a"><b>المساعد المحلي:</b> تلخيص وصياغة واقتراحات بدون إنترنت.</div>
+        <div class="filters">
+          <button class="chip" type="button" onclick="qAsk('لخّص المنشورات المحلية')">تلخيص</button>
+          <button class="chip" type="button" onclick="qAsk('اقترح منشوراً للحي')">اقتراح منشور</button>
+          <button class="chip" type="button" onclick="qAsk('كيف أربط الأجهزة محلياً؟')">ربط محلي</button>
+        </div>
+        <div id="chatList"></div>
+        <div class="box">
+          <div style="display:flex;gap:8px">
+            <input id="aiIn" placeholder="اسأل المساعد..." />
+            <button class="btn ai" type="button" onclick="askAi()">إرسال</button>
+          </div>
+          <div class="row">
+            <button class="btn ghost" type="button" onclick="copyLastReply()">نسخ آخر رد</button>
+            <button class="btn ghost" type="button" onclick="clearChat()">مسح المحادثة</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- حسابي -->
+      <section id="t-prof" class="hide">
+        <div class="box">
+          <input id="nameIn" placeholder="اسمك المحلي..." oninput="setName(this.value)" />
+          <div class="meta" style="margin-top:6px">WESAL-LOCAL-01</div>
+        </div>
+
+        <div class="box">
+          <div class="setting"><span>Bluetooth Mesh</span><button id="sw-bt" class="sw on" type="button" onclick="tog('bt')"></button></div>
+          <div class="setting"><span>Wi-Fi Direct</span><button id="sw-wifi" class="sw on" type="button" onclick="tog('wifi')"></button></div>
+          <div class="setting"><span>المساعد محلياً</span><button id="sw-ai" class="sw on" type="button" onclick="tog('ai')"></button></div>
+          <div class="setting"><span>الوضع الليلي</span><button id="sw-dark" class="sw" type="button" onclick="tog('dark')"></button></div>
+        </div>
+
+        <div class="box">
+          <div class="meta">الأجهزة القريبة (محاكاة P2P)</div>
+          <div id="peerList"></div>
+        </div>
+
+        <div class="box">
+          <div class="meta">سجل رسائل P2P المحلي</div>
+          <div class="row" style="margin-top:4px">
+            <select id="peerSel" style="flex:1">
+              <option value="WESAL-PEER-02">WESAL-PEER-02</option>
+              <option value="WESAL-PEER-07">WESAL-PEER-07</option>
+            </select>
+            <button class="btn ghost" type="button" onclick="clearP2P()">مسح السجل</button>
+          </div>
+          <div class="row">
+            <input id="p2pIn" placeholder="رسالة سريعة للجهاز القريب..." />
+            <button class="btn" type="button" onclick="sendP2P()">إرسال</button>
+          </div>
+          <div id="p2pLog" style="margin-top:10px"></div>
+        </div>
+
+        <div class="box">
+          <div class="meta">نقل وحفظ البيانات (JSON)</div>
+          <div class="row" style="justify-content:flex-start">
+            <button class="btn" type="button" onclick="exportBackup()">تصدير</button>
+            <button class="btn dark" type="button" onclick="copyBackup()">نسخ</button>
+            <button class="btn ai" type="button" onclick="downloadBackup()">تحميل ملف</button>
+            <button class="btn" type="button" onclick="importBackup()">استيراد</button>
+          </div>
+          <textarea id="ioArea" class="io-box" placeholder='{"posts":[...]}'></textarea>
+        </div>
+
+        <div class="box">
+          <div id="stats" class="meta"></div>
+          <button class="btn danger" type="button" onclick="wipeAll()">مسح كل البيانات</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="nav">
+      <button id="b-home" class="active" type="button" onclick="go('home')">الرئيسية</button>
+      <button id="b-comm" type="button" onclick="go('comm')">المجتمعات</button>
+      <button id="b-ai" type="button" onclick="go('ai')">المساعد</button>
+      <button id="b-prof" type="button" onclick="go('prof')">حسابي</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+    const K = { p: 'wesal_p_v2', c: 'wesal_c_v2', m: 'wesal_m_v2', u: 'wesal_u_v2', l: 'wesal_p2p_v2' };
+    const DP = [
+      { id: 'p1', a: 'سارة', t: 'قبل 10 دقائق • محلي', comm: 'حدائق الحي', likes: 3, liked: false, x: 'أبحث عن أفكار لأنشطة مجتمعية تعمل بدون إنترنت.', cm: [{ a: 'أحمد', x: 'جلسة تبادل كتب في الحي فكرة رائعة!' }] }
+    ];
+    const DC = [
+      { id: 'd', n: 'مبدعو التصميم', m: 856, tag: 'قريب منك', near: 1, j: 0 },
+      { id: 'r', n: 'قرّاء المنطقة', m: 642, tag: 'حي النخيل', near: 1, j: 0 },
+      { id: 'o', n: 'مبرمجون بدون إنترنت', m: 1120, tag: 'شبكات محلية', near: 0, j: 1 },
+      { id: 'g', n: 'حدائق الحي', m: 320, tag: 'قريب منك', near: 1, j: 0 }
+    ];
+    const DU = { name: 'أنت', bt: 1, wifi: 1, ai: 1, dark: 0 };
+    const PEERS = [
+      { id: 'WESAL-PEER-02', mode: 'BT + Wi-Fi Direct', signal: 'قوي' },
+      { id: 'WESAL-PEER-07', mode: 'Bluetooth Mesh', signal: 'متوسط' }
+    ];
+    let F = 'all';
+    let homeCommFilter = 'all';
+    const openCm = {};
+    const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    const get = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+    const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function applyTheme() {
+      const u = { ...DU, ...get(K.u, DU) };
+      document.body.classList.toggle('dark', !!u.dark);
+    }
+
+    function renderHomeCommControls() {
+      const comms = get(K.c, DC);
+      const sel = document.getElementById('pCommSel');
+      if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = comms.map((c) => `<option value="${esc(c.n)}">${esc(c.n)}</option>`).join('');
+        if (prev && comms.some((c) => c.n === prev)) sel.value = prev;
+      }
+      const filters = document.getElementById('homeCommFilters');
+      if (filters) {
+        filters.innerHTML = [
+          `<button class="chip ${homeCommFilter === 'all' ? 'active' : ''}" type="button" onclick="setHomeComm('all')">كل المنشورات</button>`,
+          ...comms.map((c) => `<button class="chip ${homeCommFilter === c.n ? 'active' : ''}" type="button" onclick="setHomeComm('${esc(c.n)}')">${esc(c.n)}</button>`)
+        ].join('');
+      }
+    }
+
+    function setHomeComm(name) {
+      homeCommFilter = name;
+      renderP();
+    }
+
+    function renderP() {
+      renderHomeCommControls();
+      const all = get(K.p, DP);
+      const list = all.filter((p) => homeCommFilter === 'all' || (p.comm || 'عام') === homeCommFilter);
+      document.getElementById('pList').innerHTML = list.length ? list.map((p) => {
+        const realIdx = all.findIndex((x) => x.id === p.id);
+        const pid = p.id || ('p' + realIdx);
+        const cms = Array.isArray(p.cm) ? p.cm : [];
+        const isOpen = !!openCm[pid];
+        return `
+          <div class="post">
+            <div class="meta">${esc(p.a)} • ${esc(p.t)} • ${esc(p.comm || 'عام')}</div>
+            <div>${esc(p.x)}</div>
+            <div class="row" style="justify-content:flex-start">
+              <button class="btn ${p.liked ? 'liked' : 'ghost'}" type="button" onclick="toggleLike('${pid}')">إعجاب (${p.likes || 0})</button>
+              <button class="btn ghost" type="button" onclick="toggleCm('${pid}')">التعليقات (${cms.length})</button>
+              <button class="btn ghost" type="button" onclick="delPost('${pid}')">حذف</button>
+            </div>
+            <div class="comments ${isOpen ? '' : 'hide'}">
+              ${cms.map((c) => `<div class="c-item"><span>${esc(c.a)}:</span> ${esc(c.x)}</div>`).join('') || '<div class="meta">لا توجد تعليقات بعد</div>'}
+              <div class="row">
+                <input id="cm-${pid}" placeholder="أضف تعليقاً محلياً..." />
+                <button class="btn" type="button" onclick="addCm('${pid}', ${realIdx})">إرسال</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('') : '<div class="post"><div class="meta">لا توجد منشورات في هذا المجتمع</div></div>';
+      renderProf();
+    }
+
+    function toggleLike(pid) {
+      const list = get(K.p, DP).map((p) => {
+        if (p.id !== pid) return p;
+        const liked = !p.liked;
+        return { ...p, liked, likes: Math.max(0, (p.likes || 0) + (liked ? 1 : -1)) };
+      });
+      set(K.p, list);
+      renderP();
+    }
+
+    function delPost(pid) {
+      const list = get(K.p, DP).filter((p) => p.id !== pid);
+      set(K.p, list);
+      toast('تم حذف المنشور');
+      renderP();
+    }
+
+    function toggleCm(pid) { openCm[pid] = !openCm[pid]; renderP(); }
+
+    function addCm(pid, idx) {
+      const inp = document.getElementById('cm-' + pid);
+      const text = inp ? inp.value.trim() : '';
+      if (!text) return;
+      const list = get(K.p, DP);
+      const u = get(K.u, DU);
+      if (!list[idx]) return;
+      list[idx].cm = Array.isArray(list[idx].cm) ? list[idx].cm : [];
+      list[idx].cm.push({ a: u.name || 'أنت', x: text });
+      set(K.p, list);
+      openCm[pid] = true;
+      toast('تمت إضافة التعليق');
+      renderP();
+    }
+
+    function addPost() {
+      const i = document.getElementById('pIn'), x = i.value.trim();
+      if (!x) return;
+      const u = get(K.u, DU), list = get(K.p, DP);
+      const comm = document.getElementById('pCommSel').value || 'عام';
+      list.unshift({ id: 'p' + Date.now(), a: u.name || 'أنت', t: 'الآن • محلي', comm, likes: 0, liked: false, x, cm: [] });
+      set(K.p, list);
+      i.value = '';
+      toast('تم النشر محلياً');
+      renderP();
+    }
+
+    function resetPosts() { set(K.p, DP); homeCommFilter = 'all'; toast('تمت استعادة المنشورات'); renderP(); }
+
+    function setF(f, b) {
+      F = f;
+      document.querySelectorAll('#t-comm .filters .chip').forEach((x) => x.classList.remove('active'));
+      if (b) b.classList.add('active');
+      renderComm();
+    }
+
+    function togJ(id) {
+      const list = get(K.c, DC).map((c) => c.id === id ? { ...c, j: !c.j, m: c.m + (c.j ? -1 : 1) } : c);
+      set(K.c, list);
+      renderComm();
+      renderHomeCommControls();
+    }
+
+    function addCommunity() {
+      const nInp = document.getElementById('newCommName');
+      const tInp = document.getElementById('newCommTag');
+      const n = nInp.value.trim();
+      const tag = tInp.value.trim() || 'قريب منك';
+      if (!n) return;
+      const list = get(K.c, DC);
+      list.push({ id: 'c' + Date.now(), n, m: 1, tag, near: 1, j: 1 });
+      set(K.c, list);
+      nInp.value = '';
+      tInp.value = '';
+      toast('تم إنشاء المجتمع');
+      renderComm();
+      renderHomeCommControls();
+    }
+
+    function renderComm() {
+      const q = (document.getElementById('cSearch').value || '').trim().toLowerCase();
+      const list = get(K.c, DC).filter((c) => (F === 'all' || (F === 'near' && c.near) || (F === 'joined' && c.j)) && (!q || c.n.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q)));
+      document.getElementById('cList').innerHTML = list.length
+        ? list.map((c) => `<div class="card"><div class="row" style="margin:0"><div><b>${esc(c.n)}</b><div class="meta">${c.m} عضو • ${esc(c.tag)}</div></div><button class="btn ${c.j ? 'joined' : ''}" type="button" onclick="togJ('${c.id}')">${c.j ? 'منضم ✓' : 'انضمام'}</button></div></div>`).join('')
+        : '<div class="card"><div class="meta">لا توجد نتائج</div></div>';
+      renderProf();
+    }
+
+    function reply(x) {
+      const n = x.trim().toLowerCase();
+      if (['hi', 'hello', 'hey', 'مرحبا', 'مرحباً', 'اهلا', 'أهلاً', 'السلام عليكم'].includes(n)) return 'أهلاً بك! جاهز لمساعدتك محلياً.';
+      if (n.includes('كيف الحال') || n.includes('كيفك')) return 'بخير والحمد لله، ما الفكرة التي نعمل عليها؟';
+      if (n.includes('لخّص') || n.includes('تلخيص')) {
+        const posts = get(K.p, DP);
+        return `يوجد ${posts.length} منشور محلي؛ أحدثها: "${posts[0]?.x || 'لا يوجد'}"`;
+      }
+      return `بخصوص "${x}" — جرّب صياغته كمنشور قصير مع سؤال للأعضاء.`;
+    }
+
+    function renderChat() {
+      const list = get(K.m, []);
+      document.getElementById('chatList').innerHTML = list.map((m) => `<div class="${m.r === 'u' ? 'u' : 'a'}">${m.r === 'u' ? esc(m.t) : `<b>محلي:</b> ${esc(m.t)}`}</div>`).join('');
+      renderProf();
+    }
+
+    function askAi() {
+      const i = document.getElementById('aiIn'), t = i.value.trim();
+      if (!t) return;
+      const list = get(K.m, []);
+      list.push({ r: 'u', t }, { r: 'a', t: reply(t) });
+      set(K.m, list);
+      i.value = '';
+      renderChat();
+    }
+
+    function qAsk(t) { document.getElementById('aiIn').value = t; askAi(); }
+
+    function copyLastReply() {
+      const last = [...get(K.m, [])].reverse().find((m) => m.r === 'a');
+      if (!last) { toast('لا يوجد رد لنسخه'); return; }
+      copyText(last.t, 'تم نسخ آخر رد');
+    }
+
+    function clearChat() { set(K.m, []); toast('تم مسح المحادثة'); renderChat(); }
+
+    function setName(v) { const u = get(K.u, DU); u.name = v.trim() || 'أنت'; set(K.u, u); }
+
+    function tog(k) {
+      const u = { ...DU, ...get(K.u, DU) };
+      u[k] = !u[k];
+      set(K.u, u);
+      applyTheme();
+      renderProf();
+    }
+
+    function renderPeers() {
+      const u = { ...DU, ...get(K.u, DU) };
+      const online = !!(u.bt || u.wifi);
+      const el = document.getElementById('peerList');
+      if (!el) return;
+      el.innerHTML = PEERS.map((p) => `
+        <div class="peer">
+          <div><b>${esc(p.id)}</b><div class="meta" style="margin:0">${esc(p.mode)}</div></div>
+          <span class="pill ${online ? '' : 'off'}">${online ? p.signal : 'غير متاح'}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderP2PLog() {
+      const log = get(K.l, []);
+      const el = document.getElementById('p2pLog');
+      if (!el) return;
+      el.innerHTML = log.length
+        ? log.map((item) => `<div class="log-item"><b>إلى ${esc(item.to)}</b> (${esc(item.mode)}): ${esc(item.text)}</div>`).join('')
+        : '<div class="meta">لا توجد رسائل P2P مسجلة بعد</div>';
+    }
+
+    function sendP2P() {
+      const u = { ...DU, ...get(K.u, DU) };
+      if (!u.bt && !u.wifi) { toast('فعّل BT أو Wi-Fi Direct أولاً'); return; }
+      const inp = document.getElementById('p2pIn');
+      const to = document.getElementById('peerSel').value;
+      const text = inp.value.trim();
+      if (!text) return;
+      const mode = (u.bt && u.wifi) ? 'BT+WiFi' : (u.bt ? 'BT' : 'Wi-Fi');
+      const log = get(K.l, []);
+      log.unshift({ to, mode, text });
+      set(K.l, log.slice(0, 20));
+      inp.value = '';
+      toast('تم إرسال رسالة P2P');
+      renderP2PLog();
+    }
+
+    function clearP2P() { set(K.l, []); toast('تم مسح سجل P2P'); renderP2PLog(); }
+
+    function exportBackup() {
+      const payload = {
+        posts: get(K.p, DP),
+        communities: get(K.c, DC),
+        chat: get(K.m, []),
+        p2pLog: get(K.l, []),
+        profile: get(K.u, DU)
+      };
+      document.getElementById('ioArea').value = JSON.stringify(payload, null, 2);
+      toast('تم تصدير JSON');
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => toast(msg));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        toast(msg);
+      }
+    }
+
+    function copyBackup() {
+      const box = document.getElementById('ioArea');
+      if (!box.value.trim()) exportBackup();
+      copyText(box.value, 'تم نسخ JSON');
+    }
+
+    function downloadBackup() {
+      const box = document.getElementById('ioArea');
+      if (!box.value.trim()) exportBackup();
+      const blob = new Blob([box.value], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'wesal-ai-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('تم تجهيز ملف JSON');
+    }
+
+    function importBackup() {
+      const raw = document.getElementById('ioArea').value.trim();
+      if (!raw) return;
+      try {
+        const d = JSON.parse(raw);
+        if (Array.isArray(d.posts)) set(K.p, d.posts);
+        if (Array.isArray(d.communities)) set(K.c, d.communities);
+        if (Array.isArray(d.chat)) set(K.m, d.chat);
+        if (Array.isArray(d.p2pLog)) set(K.l, d.p2pLog);
+        if (d.profile && typeof d.profile === 'object') set(K.u, { ...DU, ...d.profile });
+        applyTheme();
+        renderP(); renderComm(); renderChat(); renderProf();
+        toast('تم استيراد البيانات');
+      } catch {
+        toast('صيغة JSON غير صحيحة');
+      }
+    }
+
+    function renderProf() {
+      const u = { ...DU, ...get(K.u, DU) }, ni = document.getElementById('nameIn');
+      if (ni && document.activeElement !== ni) ni.value = u.name;
+      document.getElementById('sw-bt').classList.toggle('on', !!u.bt);
+      document.getElementById('sw-wifi').classList.toggle('on', !!u.wifi);
+      document.getElementById('sw-ai').classList.toggle('on', !!u.ai);
+      document.getElementById('sw-dark').classList.toggle('on', !!u.dark);
+      const active = (u.bt ? 'BT ' : '') + (u.wifi ? 'Wi-Fi Direct' : '');
+      document.getElementById('netBadge').textContent = active ? `متصل محلياً • ${active}` : 'وضع محلي متوقف';
+      document.getElementById('stats').textContent = `المنشورات: ${get(K.p, DP).length} • الرسائل: ${get(K.m, []).length} • المجتمعات: ${get(K.c, DC).filter((c) => c.j).length} • P2P: ${get(K.l, []).length}`;
+      renderPeers();
+      renderP2PLog();
+    }
+
+    function wipeAll() { Object.values(K).forEach((k) => localStorage.removeItem(k)); location.reload(); }
+
+    function go(t) {
+      ['home', 'comm', 'ai', 'prof'].forEach((x) => {
+        document.getElementById('t-' + x).classList.toggle('hide', x !== t);
+        document.getElementById('b-' + x).classList.toggle('active', x === t);
+      });
+      if (t === 'prof') renderProf();
+    }
+
+    applyTheme();
+    renderP();
+    renderComm();
+    renderChat();
+  </script>
+</body>
+</html>
